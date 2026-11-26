@@ -530,34 +530,38 @@ function drawObstacle(obstacle) {
   }
 }
 
-function drawLegs(length, color, step) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.2;
+function drawLegs(color, step) {
+  const lift = Math.sin(step) * 1.5;
   ctx.lineCap = "round";
-  const lift = Math.sin(step) * 2.5;
-  const pairs = [
-    [-7, 5, lift],
-    [-2, 6, -lift],
-    [6, 5, -lift],
-    [10, 4, lift],
-  ];
-  for (const [x, y, offset] of pairs) {
+  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = color;
+  for (const [x, offset] of [[-10, lift], [-3, -lift], [6, -lift], [12, lift]]) {
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + offset * 0.35, y + length);
+    ctx.moveTo(x, 3);
+    ctx.lineTo(x + offset * 0.25, 10);
     ctx.stroke();
   }
 }
 
-function drawEye(x, y) {
-  ctx.fillStyle = "#16120e";
+function drawEye(x, y, size = 1.6) {
+  ctx.fillStyle = "#241a15";
   ctx.beginPath();
-  ctx.arc(x, y, 1.25, 0, Math.PI * 2);
+  ctx.arc(x, y, size, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
   ctx.beginPath();
-  ctx.arc(x + 0.35, y - 0.35, 0.35, 0, Math.PI * 2);
+  ctx.arc(x + 0.45, y - 0.5, 0.55, 0, Math.PI * 2);
   ctx.fill();
+}
+
+function drawAnimalBody(animal, rx, ry) {
+  ctx.fillStyle = animal.species.color;
+  ctx.strokeStyle = animal.species.dark;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(-2, 0, rx, ry, -0.04, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 }
 
 function drawAnimal(animal) {
@@ -566,158 +570,130 @@ function drawAnimal(animal) {
   ctx.save();
   ctx.translate(animal.x, animal.y);
   ctx.rotate(animal.facing || 0);
+  ctx.lineJoin = "round";
   ctx.fillStyle = "rgba(22, 25, 18, 0.2)";
   ctx.beginPath();
-  ctx.ellipse(-1, animal.radius * 0.72, animal.radius * 1.3, animal.radius * 0.38, 0, 0, Math.PI * 2);
+  ctx.ellipse(-1, 12, 19, 5, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  ctx.fillStyle = animal.species.color;
-  ctx.strokeStyle = animal.species.dark;
-  ctx.lineWidth = 1.2;
+  drawLegs(animal.species.dark, animal.step);
 
   if (animal.species.key === "deer") {
-    drawLegs(10, animal.species.dark, animal.step);
+    drawAnimalBody(animal, 15, 9);
+    ctx.fillStyle = "#f4dfbb";
     ctx.beginPath();
-    ctx.ellipse(-2, 0, 16, 8, 0.03, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.beginPath();
-    ctx.ellipse(-7, -3, 6, 2.4, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(-4, 5, 8, 3, 0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = animal.species.accent;
     ctx.beginPath();
-    ctx.ellipse(13, -3, 6.8, 5, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(12, -3, 7.5, 6, 0.12, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = animal.species.dark;
+    ctx.lineWidth = 1.3;
     ctx.stroke();
     ctx.fillStyle = animal.species.color;
     ctx.beginPath();
-    ctx.moveTo(11, -7);
-    ctx.lineTo(7, -14);
-    ctx.lineTo(15, -9);
+    ctx.ellipse(8, -8, 3, 5, -0.6, 0, Math.PI * 2);
     ctx.closePath();
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(15, -7);
-    ctx.lineTo(20, -13);
-    ctx.lineTo(19, -5);
+    ctx.ellipse(15, -8, 3, 5, 0.6, 0, Math.PI * 2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#5f442e";
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#d98983";
     ctx.beginPath();
-    ctx.moveTo(13, -8);
-    ctx.lineTo(11, -18);
-    ctx.moveTo(13, -8);
-    ctx.lineTo(18, -17);
-    ctx.moveTo(11, -14);
-    ctx.lineTo(7, -18);
-    ctx.moveTo(17, -14);
-    ctx.lineTo(22, -17);
+    ctx.ellipse(8, -8, 1.2, 2.7, -0.6, 0, Math.PI * 2);
+    ctx.ellipse(15, -8, 1.2, 2.7, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#eee0c5";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(10, -8); ctx.lineTo(8, -14); ctx.lineTo(5, -16);
+    ctx.moveTo(8, -14); ctx.lineTo(10, -17);
+    ctx.moveTo(15, -8); ctx.lineTo(18, -14); ctx.lineTo(21, -16);
+    ctx.moveTo(18, -14); ctx.lineTo(16, -17);
     ctx.stroke();
-    drawEye(17, -4);
+    drawEye(15, -3);
+    ctx.fillStyle = "#49372a";
+    ctx.beginPath(); ctx.arc(19, -1, 1.2, 0, Math.PI * 2); ctx.fill();
   } else if (animal.species.key === "fox") {
-    drawLegs(7, animal.species.dark, animal.step);
+    drawAnimalBody(animal, 14, 8);
+    ctx.fillStyle = animal.species.accent;
+    ctx.beginPath(); ctx.ellipse(-3, 5, 7, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = animal.species.color;
+    ctx.strokeStyle = animal.species.dark;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(-2, 0, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.moveTo(-12, 1); ctx.bezierCurveTo(-21, -8, -30, -5, -26, 3);
+    ctx.bezierCurveTo(-24, 10, -16, 9, -12, 5); ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-12, 0);
-    ctx.bezierCurveTo(-22, -8, -28, -2, -15, 7);
-    ctx.lineTo(-19, 1);
-    ctx.closePath();
-    ctx.fill();
     ctx.fillStyle = animal.species.accent;
     ctx.beginPath();
-    ctx.moveTo(-18, 0);
-    ctx.lineTo(-26, -2);
-    ctx.lineTo(-17, 5);
-    ctx.closePath();
+    ctx.ellipse(-23, 2, 4, 3, -0.3, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "#f1d8bb";
+    ctx.beginPath();
+    ctx.ellipse(12, 1, 9, 5.4, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = animal.species.color;
     ctx.beginPath();
-    ctx.moveTo(8, -6);
-    ctx.lineTo(12, -14);
-    ctx.lineTo(15, -6);
-    ctx.closePath();
+    ctx.ellipse(8, -8, 3.4, 6, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(16, -8, 3.4, 6, 0.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(15, -6);
-    ctx.lineTo(20, -13);
-    ctx.lineTo(21, -4);
-    ctx.closePath();
+    ctx.fillStyle = "#f3d3b9";
+    ctx.ellipse(8, -8, 1.3, 3.3, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(16, -8, 1.3, 3.3, 0.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = animal.species.accent;
-    ctx.beginPath();
-    ctx.ellipse(12, -2, 7, 4.6, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = animal.species.dark;
-    ctx.beginPath();
-    ctx.arc(18, -1, 1.4, 0, Math.PI * 2);
-    ctx.fill();
-    drawEye(13, -4);
+    drawEye(15, -3, 1.7);
+    ctx.fillStyle = "#38251d";
+    ctx.beginPath(); ctx.arc(20, 1, 1.7, 0, Math.PI * 2); ctx.fill();
   } else if (animal.species.key === "boar") {
-    drawLegs(8, animal.species.dark, animal.step);
-    ctx.beginPath();
-    ctx.ellipse(-2, 0, 17, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(45, 35, 29, 0.55)";
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 5; i += 1) {
-      ctx.beginPath();
-      ctx.moveTo(-12 + i * 5, -8);
-      ctx.lineTo(-10 + i * 5, -12);
-      ctx.stroke();
-    }
+    drawAnimalBody(animal, 16, 10);
+    ctx.fillStyle = "#c5a47f";
+    ctx.beginPath(); ctx.ellipse(-3, 6, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = animal.species.accent;
     ctx.beginPath();
-    ctx.ellipse(13, -1, 7, 5.4, -0.05, 0, Math.PI * 2);
+    ctx.ellipse(13, -1, 8, 6.3, 0.05, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = animal.species.dark; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = animal.species.color;
+    ctx.beginPath(); ctx.ellipse(8, -8, 4, 3, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(15, -8, 4, 3, 0.6, 0, Math.PI * 2); ctx.fill();
     ctx.stroke();
     ctx.fillStyle = animal.species.dark;
     ctx.beginPath();
-    ctx.ellipse(19, -1, 2.2, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(18, 0, 2.8, 2.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#e7dfd1";
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#f4e8d8";
     ctx.beginPath();
-    ctx.moveTo(17, 2);
-    ctx.quadraticCurveTo(21, 6, 23, 1);
-    ctx.moveTo(17, -3);
-    ctx.quadraticCurveTo(21, -7, 23, -2);
-    ctx.stroke();
-    drawEye(13, -5);
+    ctx.moveTo(15, 3); ctx.lineTo(18, 7); ctx.lineTo(20, 2); ctx.closePath(); ctx.fill();
+    drawEye(14, -4, 1.8);
   } else {
-    drawLegs(8, animal.species.dark, animal.step);
-    ctx.beginPath();
-    ctx.ellipse(-2, 1, 11, 6.8, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    drawAnimalBody(animal, 12, 8);
     ctx.fillStyle = animal.species.accent;
     ctx.beginPath();
-    ctx.ellipse(8, -2, 5, 4.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(9, -2, 6.5, 5.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = animal.species.color;
     ctx.beginPath();
-    ctx.ellipse(5, -14, 2.2, 10, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(5, -13, 3.2, 10, -0.18, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(11, -14, 2.1, 9, 0.16, 0, Math.PI * 2);
+    ctx.ellipse(12, -13, 3, 9, 0.16, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "rgba(255,245,225,0.55)";
     ctx.beginPath();
-    ctx.ellipse(5, -14, 0.9, 7, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(5, -13, 1.2, 7, -0.18, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(11, -14, 0.8, 6.2, 0.16, 0, Math.PI * 2);
+    ctx.ellipse(12, -13, 1.1, 6.2, 0.16, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = animal.species.dark;
-    ctx.beginPath();
-    ctx.arc(13, -2, 1.1, 0, Math.PI * 2);
-    ctx.fill();
-    drawEye(8, -4);
+    drawEye(11, -3, 1.6);
+    ctx.fillStyle = "#665044";
+    ctx.beginPath(); ctx.arc(15, -1, 1.2, 0, Math.PI * 2); ctx.fill();
   }
 
   if (animal.state === "following") {
